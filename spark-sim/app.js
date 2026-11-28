@@ -95,11 +95,40 @@
   $("sparkPreview").addEventListener("click",()=>{const o=state.objects.find(v=>v.id===state.selected);if(!o)return;o.active=true;emitSparks(o);setTimeout(()=>o.active=false,1800);toast("Đang preview hiệu ứng đồ họa");});
   function setRun(run){state.running=run;$("playBtn").classList.toggle("running",run);$("playBtn").textContent=run?"■ DỪNG MÔ PHỎNG":"▶ CHẠY MÔ PHỎNG";state.objects.filter(o=>o.type==="spark").forEach(o=>o.active=run);if(run)toast("Mô phỏng đang chạy — dữ liệu ảo");else toast("Đã dừng mô phỏng");}
   $("playBtn").addEventListener("click",()=>setRun(!state.running));
-  $("addCue").addEventListener("click",()=>{state.cue++;$("cueStatus").textContent="CUE "+String(state.cue).padStart(2,"0");const track=document.querySelector(".track:last-child");const block=document.createElement("div");block.className="cue-block fx-cue";block.style.left=(8+(state.cue*13)%75)+"%";block.textContent="CUE "+String(state.cue).padStart(2,"0");track.appendChild(block);toast("Đã thêm cue demo");});
+  function addCueBlock(label,left){const block=document.createElement("div");block.className="cue-block fx-cue";block.dataset.user="1";block.style.left=left;block.textContent=label;[...document.querySelectorAll(".track")].at(-1).appendChild(block);}
+  $("addCue").addEventListener("click",()=>{state.cue++;$("cueStatus").textContent="CUE "+String(state.cue).padStart(2,"0");addCueBlock("CUE "+String(state.cue).padStart(2,"0"),(8+(state.cue*13)%75)+"%");toast("Đã thêm cue demo");});
   $("prevCue").addEventListener("click",()=>{state.cue=Math.max(1,state.cue-1);$("cueStatus").textContent="CUE "+String(state.cue).padStart(2,"0");});
   $("nextCue").addEventListener("click",()=>{state.cue++;$("cueStatus").textContent="CUE "+String(state.cue).padStart(2,"0");});
   $("resetView").addEventListener("click",()=>{orbit={yaw:.68,pitch:.95,distance:15,targetY:1.1};toast("Đã reset góc nhìn");});
-  $("fullscreenBtn").addEventListener("click",()=>{const el=$(".center-area");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.();});
+  $("fullscreenBtn").addEventListener("click",()=>{const el=document.querySelector(".center-area");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.();});
   function tick(now){const dt=Math.min(.05,(now-state.lastFrame)/1000||0);state.lastFrame=now;if(state.running){state.elapsed+=dt;const seconds=state.elapsed;$("timecode").textContent="00:"+String(Math.floor(seconds)).padStart(2,"0")+"."+Math.floor((seconds%1)*10);$("playhead").style.left=(1+(seconds%26)/26*96)+"%";if(Math.floor(now/450)%2===0)state.objects.filter(o=>o.type==="spark").forEach(o=>{if(Math.random()<.22)emitSparks(o);});}requestAnimationFrame(tick);}
+  // Save / Load show (JSON)
+  const SHOW_VERSION=1, NUM_KEYS=["x","y","z","rx","ry","rz","color","intensity","density","height"];
+  function showData(){return {app:"spark-sim",version:SHOW_VERSION,cue:state.cue,
+    cues:[...document.querySelectorAll(".cue-block[data-user]")].map(b=>({label:b.textContent,left:b.style.left})),
+    objects:state.objects.map(o=>Object.fromEntries(["id","type","name",...NUM_KEYS].map(k=>[k,o[k]])))};}
+  function saveShow(){const url=URL.createObjectURL(new Blob([JSON.stringify(showData(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="spark-show.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Đã lưu show");}
+  function checkShow(d){
+    if(!d||d.app!=="spark-sim"||d.version!==SHOW_VERSION||!Array.isArray(d.objects)||!Array.isArray(d.cues))throw new Error("Không đúng định dạng show");
+    const ids=new Set();
+    d.objects.forEach(o=>{if(!o||!Object.hasOwn(labels,o.type)||!Number.isInteger(o.id)||o.id<1||ids.has(o.id)||typeof o.name!=="string"||!NUM_KEYS.every(k=>Number.isFinite(o[k])))throw new Error("Dữ liệu thiết bị bị lỗi");ids.add(o.id);});
+    d.cues.forEach(c=>{if(!c||typeof c.label!=="string"||!/^[\d.]+%$/.test(c.left))throw new Error("Dữ liệu cue bị lỗi");});
+    if(!Number.isInteger(d.cue)||d.cue<1)throw new Error("Số cue bị lỗi");
+    return d;
+  }
+  function loadShow(d){
+    setRun(false);
+    state.objects.forEach(o=>{if(o.mesh)fixtureGroup.remove(o.mesh);});
+    state.objects=d.objects.map(o=>({...Object.fromEntries(NUM_KEYS.map(k=>[k,o[k]])),id:o.id,type:o.type,name:o.name.replace(/[<>&"']/g,"").slice(0,60),active:false}));
+    state.objects.forEach(createMesh);
+    state.nextId=state.objects.reduce((m,o)=>Math.max(m,o.id),0)+1;
+    document.querySelectorAll(".cue-block[data-user]").forEach(b=>b.remove());
+    d.cues.forEach(c=>addCueBlock(c.label,c.left));
+    state.cue=d.cue;$("cueStatus").textContent="CUE "+String(state.cue).padStart(2,"0");
+    selectObject(null);$("objectCount").textContent="OBJECTS: "+state.objects.length;
+  }
+  $("saveShow").addEventListener("click",saveShow);
+  $("loadShow").addEventListener("click",()=>$("showFile").click());
+  $("showFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{loadShow(checkShow(JSON.parse(await file.text())));toast("Đã mở show");}catch(err){toast("Không mở được file: "+(err instanceof SyntaxError?"JSON bị lỗi":err.message));}});
   init3D();animate3D();makeObject("moving",-4,-1.5);makeObject("moving",0,-1.5);makeObject("spark",-3,2.4);makeObject("spark",3,2.4);makeObject("ledwall",0,-3.4);drawTop();window.addEventListener("resize",drawTop);requestAnimationFrame(tick);
 })();

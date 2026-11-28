@@ -25,8 +25,12 @@ The page loads Three.js from a CDN for the 3D viewport. An internet connection i
 - Edit transform values in the Inspector.
 - Select a Sparkular and choose **Preview Effect**, or press **Chạy mô phỏng**.
 
+## Save / Load
+
+**Lưu show** downloads `spark-show.json` (fixtures, positions, rotation, settings, cues). **Mở show** loads it back and replaces the current stage.
+
 ## Scope and limitations
 
-This is an early visual prototype, not a complete Depence replacement. The 3D scene uses simplified placeholder models and visual particle effects. Project saving, fixture profiles, advanced beam optics, media server/video playback, and show-file import/export are not implemented yet.
+This is an early visual prototype, not a complete Depence replacement. The 3D scene uses simplified placeholder models and visual particle effects. Fixture profiles, advanced beam optics, media server/video playback, and show-file import/export are not implemented yet.
 
 All controls operate on local visual demo data only. This app does not transmit DMX or control stage equipment.
