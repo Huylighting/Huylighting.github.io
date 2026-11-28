@@ -130,5 +130,41 @@
   $("saveShow").addEventListener("click",saveShow);
   $("loadShow").addEventListener("click",()=>$("showFile").click());
   $("showFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{loadShow(checkShow(JSON.parse(await file.text())));toast("Đã mở show");}catch(err){toast("Không mở được file: "+(err instanceof SyntaxError?"JSON bị lỗi":err.message));}});
+  // Local Visualizer Input demo. It never opens a network socket or reads real console data.
+  let demoInputConnected=false;
+  const demoStatus=$("inputStatusText"),demoStatusRow=document.querySelector(".input-status"),demoConnect=$("demoConnectBtn");
+  function applyDemoFrame(){
+    if(!demoInputConnected){toast("Connect Demo Input trước");return;}
+    const level=Number($("demoIntensity").value),pan=Number($("demoPan").value),tilt=Number($("demoTilt").value),hex=$("demoColor").value;
+    $("demoIntensityOut").textContent=level+"%";$("demoPanOut").textContent=pan+"°";$("demoTiltOut").textContent=tilt+"°";
+    const color=parseInt(hex.slice(1),16);
+    state.objects.filter(o=>o.type==="moving"||o.type==="wash").forEach(o=>{
+      o.intensity=level;o.ry=pan;o.rx=tilt;o.color=color;syncMesh(o);
+      if(o.mesh)o.mesh.traverse(m=>{if(m.material&&m.material.emissive)m.material.emissive.setHex(color);});
+    });
+    drawTop();renderLists();
+    if(state.selected!==null)selectObject(state.selected);
+    toast("Đã áp dụng demo frame lên fixture ảo");
+  }
+  function setDemoInput(connected){
+    demoInputConnected=connected;
+    demoStatus.textContent=connected?"DEMO CONNECTED":"DISCONNECTED";
+    demoStatusRow.classList.toggle("connected",connected);
+    demoConnect.classList.toggle("connected",connected);
+    demoConnect.textContent=connected?"■ DISCONNECT DEMO INPUT":"▶ CONNECT DEMO INPUT";
+    $("inputStatusDot").style.background=connected?"var(--green)":"";
+    if(connected)applyDemoFrame();
+    else toast("Demo Input đã ngắt");
+  }
+  $("visualizerInputBtn").addEventListener("click",()=>{$("inputPanel").hidden=!$("inputPanel").hidden;});
+  $("closeInputPanel").addEventListener("click",()=>$("inputPanel").hidden=true);
+  demoConnect.addEventListener("click",()=>setDemoInput(!demoInputConnected));
+  $("applyDemoFrame").addEventListener("click",applyDemoFrame);
+  ["demoIntensity","demoPan","demoTilt"].forEach(id=>$(id).addEventListener("input",()=>{
+    const v=$(id).value;
+    $(id+"Out").textContent=id==="demoIntensity"?v+"%":v+"°";
+    if(demoInputConnected)applyDemoFrame();
+  }));
+  $("demoColor").addEventListener("input",()=>{if(demoInputConnected)applyDemoFrame();});
   init3D();animate3D();makeObject("moving",-4,-1.5);makeObject("moving",0,-1.5);makeObject("spark",-3,2.4);makeObject("spark",3,2.4);makeObject("ledwall",0,-3.4);drawTop();window.addEventListener("resize",drawTop);requestAnimationFrame(tick);
 })();
