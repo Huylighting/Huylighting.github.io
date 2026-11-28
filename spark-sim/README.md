@@ -34,3 +34,6 @@ The page loads Three.js from a CDN for the 3D viewport. An internet connection i
 This is an early visual prototype, not a complete Depence replacement. The 3D scene uses simplified placeholder models and visual particle effects. Fixture profiles, advanced beam optics, media server/video playback, and show-file import/export are not implemented yet.
 
 All controls operate on local visual demo data only. This app does not transmit DMX or control stage equipment.
+## Visualizer Input (Demo)
+
+Open **Visualizer Input** in the toolbar and press **Connect Demo Input**. Adjust intensity, pan, tilt and color to apply a demo frame to virtual Moving Head/Wash fixtures. This is an in-browser demonstration only: it does not create a network listener, receive MA2 data, send Art-Net/DMX, or control real equipment.
