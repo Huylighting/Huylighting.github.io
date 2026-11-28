@@ -146,8 +146,9 @@
       let root;
       if(ext==="glb"||ext==="gltf"){
         if(!THREE.GLTFLoader)throw new Error("GLTFLoader chưa tải");
-        const data=await new Promise((resolve,reject)=>new THREE.GLTFLoader().parse(ext==="glb"?awaitFileBuffer(file):awaitFileText(file), "",g=>resolve(g.scene),reject));
-        root=data;
+        const source=ext==="glb"?await file.arrayBuffer():await file.text();
+        const data=await new Promise((resolve,reject)=>new THREE.GLTFLoader().parse(source,"",g=>resolve(g),reject));
+        root=data.scene;
       }else if(ext==="obj"){
         if(!THREE.OBJLoader)throw new Error("OBJLoader chưa tải");
         root=new THREE.OBJLoader().parse(await file.text());
@@ -168,8 +169,6 @@
       toast("Đã nhập mô hình 3D: "+file.name);
     }finally{URL.revokeObjectURL(url);}
   }
-  async function awaitFileBuffer(file){return file.arrayBuffer();}
-  async function awaitFileText(file){return file.text();}
   $("import3D").addEventListener("click",()=>$("import3DFile").click());
   $("import3DFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{await importStageModel(file);}catch(err){toast("Import 3D lỗi: "+err.message);}});
 
