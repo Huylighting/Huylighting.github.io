@@ -27,7 +27,7 @@
     <button class="toolbar-btn spark-add" id="addSpark">＋ Sparkular</button>
     <button class="toolbar-btn" id="addLed">＋ LED Wall</button>
     <div class="toolbar-spacer"></div>
-    <div class="status-chip"><i></i> SIMULATION MODE</div>
+    <button class="toolbar-btn input-open-btn" id="visualizerInputBtn">⌁ VISUALIZER INPUT</button><div class="status-chip"><i></i> SIMULATION MODE</div>
     <button class="run-btn" id="playBtn">▶ CHẠY MÔ PHỎNG</button>
   </div>
 
@@ -94,6 +94,20 @@
     </aside>
   </main>
 
+  <section class="input-panel" id="inputPanel" hidden aria-label="Visualizer Input Demo">
+    <div class="input-panel-head"><div><b>VISUALIZER INPUT</b><small>DEMO DATA · VIRTUAL ONLY</small></div><button class="icon-btn" id="closeInputPanel" aria-label="Đóng">×</button></div>
+    <div class="input-status"><span class="input-status-dot" id="inputStatusDot"></span><strong id="inputStatusText">DISCONNECTED</strong><span class="input-status-tag">LOCAL DEMO</span></div>
+    <p class="input-note">Bảng thử nghiệm nội bộ. Không kết nối mạng, không nhận dữ liệu MA2 và không phát DMX/Art-Net.</p>
+    <button class="input-connect" id="demoConnectBtn">▶ CONNECT DEMO INPUT</button>
+    <div class="input-controls">
+      <label>Master intensity <output id="demoIntensityOut">75%</output><input id="demoIntensity" type="range" min="0" max="100" value="75"></label>
+      <label>Pan (ảo) <output id="demoPanOut">0°</output><input id="demoPan" type="range" min="-180" max="180" value="0"></label>
+      <label>Tilt (ảo) <output id="demoTiltOut">-20°</output><input id="demoTilt" type="range" min="-90" max="90" value="-20"></label>
+      <label>Fixture color <input id="demoColor" type="color" value="#55c7e9"></label>
+    </div>
+    <button class="input-apply" id="applyDemoFrame">APPLY DEMO FRAME TO VIRTUAL FIXTURES</button>
+    <div class="input-panel-foot"><span>INPUT SOURCE</span><b>Built-in demo controls</b></div>
+  </section>
   <section class="timeline-panel">
     <div class="timeline-head"><div class="timeline-title"><span class="timeline-icon">▤</span><div><b>CUE TIMELINE</b><small>SEQUENCE PLAYBACK · LOCAL SIMULATION</small></div></div><div class="timeline-controls"><button class="mini-btn" id="addCue">＋ Add Cue</button><button class="mini-btn" id="prevCue">◂</button><button class="mini-btn" id="nextCue">▸</button><span class="timecode" id="timecode">00:00.0</span></div></div>
     <div class="timeline-body"><div class="track-labels"><span>MASTER</span><span>LIGHTING</span><span>STAGE FX</span></div><div class="tracks" id="tracks"><div class="time-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span></div><div class="track"><div class="cue-block master-cue">START</div></div><div class="track"><div class="cue-block light-cue">LOOK 01</div><div class="cue-block light-cue second">LOOK 02</div></div><div class="track"><div class="cue-block fx-cue">FX TEST</div></div><div class="playhead" id="playhead"></div></div></div>
