@@ -11,13 +11,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/ColladaLoader.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="https://huylighting.github.io/"><span class="brand-mark">H</span><span>HUYLIGHTING <small>STAGE VISUALIZER</small></span></a>
     <div class="project-name"><span class="live-dot"></span><span>PROJECT</span><strong>Untitled Stage</strong><span class="save-state">LOCAL PREVIEW</span></div>
-    <div class="top-actions"><button class="top-btn" id="saveShow">⤓ <span>Lưu show</span></button><button class="top-btn" id="loadShow">⤒ <span>Mở show</span></button><input type="file" id="showFile" accept=".json,application/json" hidden><button class="top-btn" id="resetView">⌖ <span>Reset view</span></button><button class="top-btn" id="fullscreenBtn">⛶ <span>Toàn màn hình</span></button><span class="version">PREVIEW 0.2</span></div>
+    <div class="top-actions"><button class="top-btn" id="saveShow">⤓ <span>Lưu show</span></button><button class="top-btn" id="loadShow">⤒ <span>Mở show</span></button><button class="top-btn import-3d-btn" id="import3D">▧ <span>Import 3D</span></button><input type="file" id="showFile" accept=".json,application/json" hidden><input type="file" id="import3DFile" accept=".glb,.gltf,.obj,.stl,.fbx,.dae" hidden><button class="top-btn" id="resetView">⌖ <span>Reset view</span></button><button class="top-btn" id="fullscreenBtn">⛶ <span>Toàn màn hình</span></button><span class="version">PREVIEW 0.2</span></div>
   </header>
 
   <div class="main-toolbar">
