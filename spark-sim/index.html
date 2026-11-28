@@ -3,58 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b14">
-  <meta name="description" content="Mô phỏng máy phun tia lửa lạnh sân khấu bằng Canvas và tín hiệu Art-Net chỉ đọc.">
-  <title>Cold Spark Lab — Huylighting</title>
+  <meta name="theme-color" content="#090d14">
+  <meta name="description" content="Huylighting Stage Visualizer — sân khấu 2D/3D, ánh sáng và hiệu ứng mô phỏng.">
+  <title>Stage Visualizer — Huylighting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="https://huylighting.github.io/">HUYLIGHTING <span>/ STAGE LAB</span></a>
-    <div class="top-status"><i id="connectionDot"></i><span id="connectionText">Chế độ mô phỏng độc lập</span></div>
+    <a class="brand" href="https://huylighting.github.io/"><span class="brand-mark">H</span><span>HUYLIGHTING <small>STAGE VISUALIZER</small></span></a>
+    <div class="project-name"><span class="live-dot"></span><span>PROJECT</span><strong>Untitled Stage</strong><span class="save-state">LOCAL PREVIEW</span></div>
+    <div class="top-actions"><button class="top-btn" id="resetView">⌖ <span>Reset view</span></button><button class="top-btn" id="fullscreenBtn">⛶ <span>Toàn màn hình</span></button><span class="version">PREVIEW 0.2</span></div>
   </header>
-  <main class="layout">
-    <section class="intro">
-      <p class="eyebrow">VISUAL SIMULATOR / ART-NET INPUT ONLY</p>
-      <h1>Cold Spark <em>Lab</em></h1>
-      <p>Mô phỏng hiệu ứng hạt sáng trên trình duyệt. Chỉ đọc dữ liệu Art-Net; không phát DMX và không điều khiển thiết bị thật.</p>
+
+  <div class="main-toolbar">
+    <div class="tool-group"><button class="tool active" data-tool="select">↖ <span>Chọn</span></button><button class="tool" data-tool="move">✥ <span>Di chuyển</span></button><button class="tool" data-tool="rotate">⟳ <span>Xoay</span></button></div>
+    <div class="toolbar-divider"></div>
+    <button class="toolbar-btn" id="addMoving">＋ Moving Head</button>
+    <button class="toolbar-btn spark-add" id="addSpark">＋ Sparkular</button>
+    <button class="toolbar-btn" id="addLed">＋ LED Wall</button>
+    <div class="toolbar-spacer"></div>
+    <div class="status-chip"><i></i> SIMULATION MODE</div>
+    <button class="run-btn" id="playBtn">▶ CHẠY MÔ PHỎNG</button>
+  </div>
+
+  <main class="workspace">
+    <aside class="left-panel">
+      <div class="panel-heading"><span>THƯ VIỆN</span><button class="icon-btn" title="Thư viện">⌘</button></div>
+      <div class="library-search"><span>⌕</span><input id="librarySearch" placeholder="Tìm thiết bị..."></div>
+      <div class="library-section">
+        <div class="section-label">LIGHTING FIXTURES <span>03</span></div>
+        <button class="library-item" data-add="moving"><span class="device-icon moving-icon">✳</span><span><b>Moving Head</b><small>Beam / Spot / Wash</small></span><span class="add-symbol">＋</span></button>
+        <button class="library-item" data-add="wash"><span class="device-icon wash-icon">◉</span><span><b>LED Wash</b><small>RGBW wash fixture</small></span><span class="add-symbol">＋</span></button>
+        <button class="library-item" data-add="bar"><span class="device-icon bar-icon">▥</span><span><b>LED Bar</b><small>Linear pixel bar</small></span><span class="add-symbol">＋</span></button>
+      </div>
+      <div class="library-section">
+        <div class="section-label">STAGE EFFECTS <span>02</span></div>
+        <button class="library-item" data-add="spark"><span class="device-icon spark-icon">✦</span><span><b>Sparkular</b><small>Cold spark · Visual only</small></span><span class="add-symbol">＋</span></button>
+        <button class="library-item" data-add="haze"><span class="device-icon haze-icon">≋</span><span><b>Haze</b><small>Atmosphere volume</small></span><span class="add-symbol">＋</span></button>
+      </div>
+      <div class="library-section">
+        <div class="section-label">STAGE OBJECTS <span>02</span></div>
+        <button class="library-item" data-add="truss"><span class="device-icon truss-icon">▤</span><span><b>Truss</b><small>Square truss segment</small></span><span class="add-symbol">＋</span></button>
+        <button class="library-item" data-add="ledwall"><span class="device-icon wall-icon">▰</span><span><b>LED Wall</b><small>Video screen</small></span><span class="add-symbol">＋</span></button>
+      </div>
+      <div class="library-footer"><span class="tiny-dot"></span> BUILT-IN DEMO LIBRARY</div>
+    </aside>
+
+    <section class="center-area">
+      <div class="view-header">
+        <div class="view-tabs"><button class="view-tab active" data-view="both">◫ <span>2D + 3D</span></button><button class="view-tab" data-view="3d">◇ <span>3D VIEW</span></button><button class="view-tab" data-view="2d">▦ <span>TOP VIEW</span></button></div>
+        <div class="view-tools"><span class="view-caption">STAGE OVERVIEW</span><button class="mini-btn" id="gridToggle">▦ Grid</button><button class="mini-btn" id="labelsToggle">ID Labels</button></div>
+      </div>
+      <div class="viewport-grid" id="viewportGrid">
+        <section class="viewport view-3d">
+          <div class="viewport-title"><span class="view-index">01</span><span>PERSPECTIVE / 3D</span><span class="viewport-live">LIVE</span></div>
+          <div class="scene-host" id="sceneHost"><div class="scene-loading" id="sceneLoading">Đang khởi tạo không gian 3D…</div><div class="scene-hud"><span>DRAG: ORBIT</span><span>SCROLL: ZOOM</span></div></div>
+          <div class="axis-widget">Y <i></i><span>X</span></div>
+        </section>
+        <section class="viewport view-2d">
+          <div class="viewport-title"><span class="view-index">02</span><span>TOP / 2D PLAN</span><span class="viewport-live">LIVE</span></div>
+          <div class="top-host"><canvas id="topCanvas"></canvas><div class="top-legend"><span><i class="legend-spark"></i> FX</span><span><i class="legend-light"></i> LIGHT</span><span><i class="legend-stage"></i> STAGE</span></div></div>
+        </section>
+      </div>
+      <div class="viewport-footer"><span id="objectCount">OBJECTS: 0</span><span id="selectionHint">Chọn thiết bị trong sân khấu hoặc Fixture List</span><span>UNITS: METERS</span></div>
     </section>
-    <section class="stage-card">
-      <div class="stage-head"><div><span class="eyebrow">LIVE CANVAS</span><h2>Sân khấu mô phỏng</h2></div><span class="pill" id="stageState">ĐANG CHỜ</span></div>
-      <div class="canvas-wrap"><canvas id="sparkCanvas" aria-label="Hiệu ứng tia lửa mô phỏng"></canvas><div class="stage-floor"></div><div class="canvas-hint" id="canvasHint">Bật TEST để xem hiệu ứng</div></div>
-      <div class="stage-foot"><span id="particleCount">0 hạt sáng</span><span>VISUAL ONLY · NO DMX OUTPUT</span></div>
-    </section>
-    <section class="control-grid">
-      <article class="panel">
-        <div class="panel-title"><span class="eyebrow">01 / PATCH</span><h2>Cấu hình tín hiệu</h2></div>
-        <div class="field-grid">
-          <label>Số máy<select id="machineCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
-          <label>Universe<input id="universe" type="number" min="0" max="32767" value="0"></label>
-          <label>Địa chỉ bắt đầu<input id="startAddress" type="number" min="1" max="512" value="1"></label>
+
+    <aside class="right-panel">
+      <div class="right-tabs"><button class="right-tab active" data-panel="inspector">INSPECTOR</button><button class="right-tab" data-panel="fixtures">FIXTURES <span id="fixtureCount">0</span></button></div>
+      <section class="inspector-content" id="inspectorPanel">
+        <div class="panel-heading"><span>THUỘC TÍNH</span><span class="subtle-tag" id="selectedType">NO SELECTION</span></div>
+        <div class="empty-selection" id="emptySelection"><div class="empty-icon">⌖</div><b>Chưa chọn thiết bị</b><span>Chọn một fixture trên sân khấu để chỉnh thuộc tính.</span></div>
+        <div id="propertyEditor" hidden>
+          <div class="selected-name"><span class="selected-symbol" id="selectedSymbol">✳</span><div><b id="selectedName">Moving Head 01</b><small id="selectedId">Fixture ID · 001</small></div></div>
+          <div class="property-group"><div class="property-title">TRANSFORM <span>⌄</span></div><div class="triple-fields"><label>X <input id="posX" type="number" step="0.1"></label><label>Y <input id="posY" type="number" step="0.1"></label><label>Z <input id="posZ" type="number" step="0.1"></label></div><div class="triple-fields"><label>ROT X <input id="rotX" type="number" step="5"></label><label>ROT Y <input id="rotY" type="number" step="5"></label><label>ROT Z <input id="rotZ" type="number" step="5"></label></div></div>
+          <div class="property-group"><div class="property-title">APPEARANCE <span>⌄</span></div><label class="wide-field">Màu thiết bị<input id="fixtureColor" type="color" value="#45c8ff"></label><label class="range-field">Độ sáng <output id="intensityOut">80%</output><input id="intensity" type="range" min="0" max="100" value="80"></label></div>
+          <div class="property-group" id="sparkProperties"><div class="property-title">SPARK EFFECT <span>⌄</span></div><label class="range-field">Mật độ hạt <output id="densityOut">65%</output><input id="density" type="range" min="10" max="100" value="65"></label><label class="range-field">Độ cao mô phỏng <output id="heightOut">4.0 m</output><input id="sparkHeight" type="range" min="1" max="10" value="4" step=".5"></label><button class="effect-btn" id="sparkPreview">✦ PREVIEW EFFECT</button></div>
+          <button class="delete-btn" id="deleteFixture">⌫ XÓA THIẾT BỊ</button>
         </div>
-        <p class="note">Mỗi máy dùng 2 kênh liên tiếp: CH1 mức phun, CH2 trạng thái sấy / dừng / xả.</p>
-        <div class="button-row"><button class="btn primary" id="testButton">▶ Chạy TEST</button><button class="btn secondary" id="stopButton">■ Dừng TEST</button></div>
-        <div class="button-row"><button class="btn outline" id="connectButton">Kết nối WebSocket</button><button class="btn outline" id="disconnectButton">Ngắt kết nối</button></div>
-      </article>
-      <article class="panel">
-        <div class="panel-title"><span class="eyebrow">02 / TELEMETRY</span><h2>Trạng thái máy</h2></div>
-        <div class="telemetry">
-          <div><span>Máy đang chọn</span><strong id="selectedMachine">Máy 1</strong></div>
-          <div><span>CH1 · Mức phun</span><strong id="ch1Value">0 <small>/ 255</small></strong></div>
-          <div><span>CH2 · Điều khiển</span><strong id="ch2Value">0 <small>/ 255</small></strong></div>
-          <div><span>Gia nhiệt</span><strong id="heaterState" class="muted">TẮT</strong></div>
-          <div><span>Mức phun</span><strong id="levelState">0 / 10</strong></div>
-          <div><span>Trạng thái</span><strong id="machineState">Sẵn sàng</strong></div>
-        </div>
-        <div class="raw-bars"><div><span>CH1</span><div><i id="ch1Bar"></i></div></div><div><span>CH2</span><div><i id="ch2Bar"></i></div></div></div>
-      </article>
-    </section>
-    <section class="panel table-panel">
-      <div class="panel-title"><span class="eyebrow">03 / ALL MACHINES</span><h2>Bảng kênh DMX</h2></div>
-      <div class="table-scroll"><table><thead><tr><th>Máy</th><th>Địa chỉ</th><th>CH1</th><th>CH2</th><th>Gia nhiệt</th><th>Trạng thái</th></tr></thead><tbody id="machineRows"></tbody></table></div>
-    </section>
-    <footer><span>HUYLIGHTING · COLD SPARK LAB</span><span>Chỉ phục vụ học tập và mô phỏng hình ảnh.</span></footer>
+      </section>
+      <section class="fixture-content" id="fixturesPanel" hidden>
+        <div class="panel-heading"><span>SCENE OBJECTS</span><span class="subtle-tag">LIVE LIST</span></div>
+        <div class="fixture-list" id="fixtureList"><div class="empty-list">Chưa có thiết bị. Thêm từ Library.</div></div>
+      </section>
+      <div class="right-panel-bottom"><span>SCENE STATUS</span><strong><i></i> READY</strong></div>
+    </aside>
   </main>
+
+  <section class="timeline-panel">
+    <div class="timeline-head"><div class="timeline-title"><span class="timeline-icon">▤</span><div><b>CUE TIMELINE</b><small>SEQUENCE PLAYBACK · LOCAL SIMULATION</small></div></div><div class="timeline-controls"><button class="mini-btn" id="addCue">＋ Add Cue</button><button class="mini-btn" id="prevCue">◂</button><button class="mini-btn" id="nextCue">▸</button><span class="timecode" id="timecode">00:00.0</span></div></div>
+    <div class="timeline-body"><div class="track-labels"><span>MASTER</span><span>LIGHTING</span><span>STAGE FX</span></div><div class="tracks" id="tracks"><div class="time-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span></div><div class="track"><div class="cue-block master-cue">START</div></div><div class="track"><div class="cue-block light-cue">LOOK 01</div><div class="cue-block light-cue second">LOOK 02</div></div><div class="track"><div class="cue-block fx-cue">FX TEST</div></div><div class="playhead" id="playhead"></div></div></div>
+    <div class="timeline-foot"><span>● SIMULATION ONLY</span><span>Timeline demo — chưa lưu show file</span><span id="cueStatus">CUE 01 / 03</span></div>
+  </section>
+  <div class="toast" id="toast"></div>
 </body>
 </html>
