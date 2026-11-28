@@ -27,7 +27,7 @@
     <button class="toolbar-btn spark-add" id="addSpark">＋ Sparkular</button>
     <button class="toolbar-btn" id="addLed">＋ LED Wall</button>
     <div class="toolbar-spacer"></div>
-    <button class="toolbar-btn input-open-btn" id="visualizerInputBtn">⌁ VISUALIZER INPUT</button><div class="status-chip"><i></i> SIMULATION MODE</div>
+    <div class="status-chip"><i></i> SIMULATION MODE</div>
     <button class="run-btn" id="playBtn">▶ CHẠY MÔ PHỎNG</button>
   </div>
 
@@ -57,7 +57,7 @@
     <section class="center-area">
       <div class="view-header">
         <div class="view-tabs"><button class="view-tab active" data-view="both">◫ <span>2D + 3D</span></button><button class="view-tab" data-view="3d">◇ <span>3D VIEW</span></button><button class="view-tab" data-view="2d">▦ <span>TOP VIEW</span></button></div>
-        <div class="view-tools"><span class="view-caption">STAGE OVERVIEW</span><button class="mini-btn" id="gridToggle">▦ Grid</button><button class="mini-btn" id="labelsToggle">ID Labels</button></div>
+        <div class="view-tools"><span class="view-caption">STAGE OVERVIEW</span><button class="mini-btn" id="gridToggle">▦ Grid</button><button class="mini-btn" id="labelsToggle">ID Labels</button><button class="input-view-btn" id="visualizerInputBtn">⌁ INPUT</button></div>
       </div>
       <div class="viewport-grid" id="viewportGrid">
         <section class="viewport view-3d">
@@ -111,7 +111,7 @@
   <section class="timeline-panel">
     <div class="timeline-head"><div class="timeline-title"><span class="timeline-icon">▤</span><div><b>CUE TIMELINE</b><small>SEQUENCE PLAYBACK · LOCAL SIMULATION</small></div></div><div class="timeline-controls"><button class="mini-btn" id="addCue">＋ Add Cue</button><button class="mini-btn" id="prevCue">◂</button><button class="mini-btn" id="nextCue">▸</button><span class="timecode" id="timecode">00:00.0</span></div></div>
     <div class="timeline-body"><div class="track-labels"><span>MASTER</span><span>LIGHTING</span><span>STAGE FX</span></div><div class="tracks" id="tracks"><div class="time-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span></div><div class="track"><div class="cue-block master-cue">START</div></div><div class="track"><div class="cue-block light-cue">LOOK 01</div><div class="cue-block light-cue second">LOOK 02</div></div><div class="track"><div class="cue-block fx-cue">FX TEST</div></div><div class="playhead" id="playhead"></div></div></div>
-    <div class="timeline-foot"><span>● SIMULATION ONLY</span><span>Timeline demo — chưa lưu show file</span><span id="cueStatus">CUE 01 / 03</span></div>
+    <div class="timeline-foot"><span>● SIMULATION ONLY</span><span>SHOW JSON · LOCAL SIMULATION</span><span id="cueStatus">CUE 01 / 03</span></div>
   </section>
   <div class="toast" id="toast"></div>
 </body>
