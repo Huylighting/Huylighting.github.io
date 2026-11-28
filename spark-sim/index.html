@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b14">
+  <meta name="description" content="Mô phỏng máy phun tia lửa lạnh sân khấu bằng Canvas và tín hiệu Art-Net chỉ đọc.">
+  <title>Cold Spark Lab — Huylighting</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://huylighting.github.io/">HUYLIGHTING <span>/ STAGE LAB</span></a>
+    <div class="top-status"><i id="connectionDot"></i><span id="connectionText">Chế độ mô phỏng độc lập</span></div>
+  </header>
+  <main class="layout">
+    <section class="intro">
+      <p class="eyebrow">VISUAL SIMULATOR / ART-NET INPUT ONLY</p>
+      <h1>Cold Spark <em>Lab</em></h1>
+      <p>Mô phỏng hiệu ứng hạt sáng trên trình duyệt. Chỉ đọc dữ liệu Art-Net; không phát DMX và không điều khiển thiết bị thật.</p>
+    </section>
+    <section class="stage-card">
+      <div class="stage-head"><div><span class="eyebrow">LIVE CANVAS</span><h2>Sân khấu mô phỏng</h2></div><span class="pill" id="stageState">ĐANG CHỜ</span></div>
+      <div class="canvas-wrap"><canvas id="sparkCanvas" aria-label="Hiệu ứng tia lửa mô phỏng"></canvas><div class="stage-floor"></div><div class="canvas-hint" id="canvasHint">Bật TEST để xem hiệu ứng</div></div>
+      <div class="stage-foot"><span id="particleCount">0 hạt sáng</span><span>VISUAL ONLY · NO DMX OUTPUT</span></div>
+    </section>
+    <section class="control-grid">
+      <article class="panel">
+        <div class="panel-title"><span class="eyebrow">01 / PATCH</span><h2>Cấu hình tín hiệu</h2></div>
+        <div class="field-grid">
+          <label>Số máy<select id="machineCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+          <label>Universe<input id="universe" type="number" min="0" max="32767" value="0"></label>
+          <label>Địa chỉ bắt đầu<input id="startAddress" type="number" min="1" max="512" value="1"></label>
+        </div>
+        <p class="note">Mỗi máy dùng 2 kênh liên tiếp: CH1 mức phun, CH2 trạng thái sấy / dừng / xả.</p>
+        <div class="button-row"><button class="btn primary" id="testButton">▶ Chạy TEST</button><button class="btn secondary" id="stopButton">■ Dừng TEST</button></div>
+        <div class="button-row"><button class="btn outline" id="connectButton">Kết nối WebSocket</button><button class="btn outline" id="disconnectButton">Ngắt kết nối</button></div>
+      </article>
+      <article class="panel">
+        <div class="panel-title"><span class="eyebrow">02 / TELEMETRY</span><h2>Trạng thái máy</h2></div>
+        <div class="telemetry">
+          <div><span>Máy đang chọn</span><strong id="selectedMachine">Máy 1</strong></div>
+          <div><span>CH1 · Mức phun</span><strong id="ch1Value">0 <small>/ 255</small></strong></div>
+          <div><span>CH2 · Điều khiển</span><strong id="ch2Value">0 <small>/ 255</small></strong></div>
+          <div><span>Gia nhiệt</span><strong id="heaterState" class="muted">TẮT</strong></div>
+          <div><span>Mức phun</span><strong id="levelState">0 / 10</strong></div>
+          <div><span>Trạng thái</span><strong id="machineState">Sẵn sàng</strong></div>
+        </div>
+        <div class="raw-bars"><div><span>CH1</span><div><i id="ch1Bar"></i></div></div><div><span>CH2</span><div><i id="ch2Bar"></i></div></div></div>
+      </article>
+    </section>
+    <section class="panel table-panel">
+      <div class="panel-title"><span class="eyebrow">03 / ALL MACHINES</span><h2>Bảng kênh DMX</h2></div>
+      <div class="table-scroll"><table><thead><tr><th>Máy</th><th>Địa chỉ</th><th>CH1</th><th>CH2</th><th>Gia nhiệt</th><th>Trạng thái</th></tr></thead><tbody id="machineRows"></tbody></table></div>
+    </section>
+    <footer><span>HUYLIGHTING · COLD SPARK LAB</span><span>Chỉ phục vụ học tập và mô phỏng hình ảnh.</span></footer>
+  </main>
+</body>
+</html>
