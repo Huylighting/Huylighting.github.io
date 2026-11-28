@@ -21,3 +21,15 @@
 .input-panel-foot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;color:#6f8190;font:8px var(--mono)}
 .input-panel-foot b{color:#9baeba;font-weight:500}
 @media(max-width:760px){.input-panel{right:12px;top:105px;width:calc(100vw - 24px)}}
+
+/* Layout repair: keep library content inside its own scroll region */
+.left-panel{overflow-y:auto;overflow-x:hidden}
+.left-panel>.panel-heading,.left-panel>.library-search,.left-panel>.library-footer{flex-shrink:0}
+.left-panel>.library-section{flex-shrink:0}
+.left-panel .library-footer{margin-top:0}
+.input-view-btn{flex:0 0 auto;background:#17313d;border:1px solid #47788b;color:#bdeeff;border-radius:4px;padding:6px 10px;font:700 9px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.input-view-btn:hover{background:#214656;border-color:#68b7d0}
+.view-tools{flex-shrink:0}
+.view-caption{white-space:nowrap}
+@media(max-width:1050px){.view-caption{display:none}.input-view-btn{padding:6px 8px}}
+@media(max-width:760px){.view-tools{gap:4px}.input-view-btn{font-size:8px;padding:6px}.input-panel{right:12px;top:105px;width:calc(100vw - 24px)}}
