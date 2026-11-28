@@ -1,34 +1,32 @@
-# Cold Spark Lab — Huylighting
+# Huylighting Stage Visualizer
 
-Ứng dụng mô phỏng hình ảnh tia lửa sân khấu. Phần mềm chỉ nhận ArtDMX qua UDP và hiển thị dữ liệu; không có chức năng phát DMX.
+A browser-based stage visualizer prototype with a Depence-inspired workspace layout, simultaneous 3D perspective and 2D top view, a built-in fixture library, an inspector, and a demo cue timeline.
 
-## Chạy thử trực tiếp
+## Open
 
-Mở GitHub Pages: https://huylighting.github.io/spark-sim/
+GitHub Pages: https://huylighting.github.io/spark-sim/
 
-Nhấn **Chạy TEST** để xem hiệu ứng mà không cần bàn đèn hoặc Node.js.
+The page loads Three.js from a CDN for the 3D viewport. An internet connection is required for that library. If the 3D library is unavailable, the rest of the interface may still load but the 3D scene will not render.
 
-## Chạy Node.js trên Windows
+## Current prototype features
 
-Cài Node.js LTS, mở CMD tại thư mục này rồi chạy:
+- 3D stage deck, truss, backdrop and fixture objects.
+- 2D top view with selectable and draggable fixtures.
+- Built-in demo library: Moving Head, LED Wash, LED Bar, Sparkular, Haze, Truss and LED Wall.
+- Inspector controls for position, rotation, color, intensity and visual Sparkular particle settings.
+- Demo cue timeline and local simulation playback.
+- No DMX output and no real-device control.
 
-```bat
-npm install
-npm start
-```
+## Controls
 
-Mở http://127.0.0.1:8080 và nhấn **Kết nối WebSocket**. Cầu nối nhận ArtDMX ở UDP 6454, chuyển dữ liệu đến trình duyệt qua WebSocket. Cho phép UDP 6454 qua Windows Firewall nếu cần nhận từ mạng LAN.
+- Select a fixture in either viewport or the Fixtures list.
+- Add devices from the left Library or top toolbar.
+- Drag objects in the 2D top view to reposition them.
+- Edit transform values in the Inspector.
+- Select a Sparkular and choose **Preview Effect**, or press **Chạy mô phỏng**.
 
-## Quy ước kênh
+## Scope and limitations
 
-- CH1: 0–15 tắt; 16–255 chia 10 mức, mỗi mức 24 giá trị.
-- CH2: 0–10 tắt; 20–40 dừng khẩn; 60–80 xả hạt; 240–255 đang sấy.
-- Chỉ mô phỏng phun khi CH2 đang ở vùng sấy và CH1 lớn hơn 0.
-- Dừng khẩn luôn ưu tiên tắt hiệu ứng.
+This is an early visual prototype, not a complete Depence replacement. The 3D scene uses simplified placeholder models and visual particle effects. Project saving, fixture profiles, advanced beam optics, media server/video playback, and show-file import/export are not implemented yet.
 
-## An toàn / giới hạn
-
-- Chỉ xử lý gói ArtDMX nhận vào; bỏ qua các opcode khác.
-- Không tạo gói ArtDMX gửi đi, không có đầu ra DMX.
-- GitHub Pages chỉ chạy giao diện tĩnh và chế độ TEST. Muốn nhận Art-Net cần chạy Node.js trên máy trong mạng có bàn đèn.
-- Đây là hiệu ứng đồ họa, không phải mô phỏng vật lý hoặc thiết bị sân khấu thật.
+All controls operate on local visual demo data only. This app does not transmit DMX or control stage equipment.
