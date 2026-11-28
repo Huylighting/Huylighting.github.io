@@ -55,3 +55,7 @@
   .workspace{height:auto;min-height:0}
   .timeline-panel{height:165px;min-height:165px;flex-basis:165px}
 }
+
+/* 3D stage model import */
+.import-3d-btn{border-color:#416a7c;color:#bcecff}
+.import-3d-btn:hover{background:#1b3442;border-color:#69b7d0}
