@@ -27,7 +27,7 @@
     <button class="toolbar-btn spark-add" id="addSpark">＋ Sparkular</button>
     <button class="toolbar-btn" id="addLed">＋ LED Wall</button>
     <div class="toolbar-spacer"></div>
-    <div class="status-chip"><i></i> SIMULATION MODE</div>
+    <div class="status-chip"><i></i> <span id="linkStatus">SIMULATION MODE</span></div>
     <button class="run-btn" id="playBtn">▶ CHẠY MÔ PHỎNG</button>
   </div>
 
@@ -82,7 +82,7 @@
           <div class="selected-name"><span class="selected-symbol" id="selectedSymbol">✳</span><div><b id="selectedName">Moving Head 01</b><small id="selectedId">Fixture ID · 001</small></div></div>
           <div class="property-group"><div class="property-title">TRANSFORM <span>⌄</span></div><div class="triple-fields"><label>X <input id="posX" type="number" step="0.1"></label><label>Y <input id="posY" type="number" step="0.1"></label><label>Z <input id="posZ" type="number" step="0.1"></label></div><div class="triple-fields"><label>ROT X <input id="rotX" type="number" step="5"></label><label>ROT Y <input id="rotY" type="number" step="5"></label><label>ROT Z <input id="rotZ" type="number" step="5"></label></div></div>
           <div class="property-group"><div class="property-title">APPEARANCE <span>⌄</span></div><label class="wide-field">Màu thiết bị<input id="fixtureColor" type="color" value="#45c8ff"></label><label class="range-field">Độ sáng <output id="intensityOut">80%</output><input id="intensity" type="range" min="0" max="100" value="80"></label></div>
-          <div class="property-group" id="sparkProperties"><div class="property-title">SPARK EFFECT <span>⌄</span></div><label class="range-field">Mật độ hạt <output id="densityOut">65%</output><input id="density" type="range" min="10" max="100" value="65"></label><label class="range-field">Độ cao mô phỏng <output id="heightOut">4.0 m</output><input id="sparkHeight" type="range" min="1" max="10" value="4" step=".5"></label><button class="effect-btn" id="sparkPreview">✦ PREVIEW EFFECT</button></div>
+          <div class="property-group"><div class="property-title">DMX PATCH <span>ART-NET</span></div><div class="triple-fields"><label>Universe<input type="number" id="universe" min="0" max="32767"></label><label>Address<input type="number" id="address" min="0" max="512"></label></div></div><div class="property-group" id="sparkProperties"><div class="property-title">SPARK EFFECT <span>⌄</span></div><label class="range-field">Mật độ hạt <output id="densityOut">65%</output><input id="density" type="range" min="10" max="100" value="65"></label><label class="range-field">Độ cao mô phỏng <output id="heightOut">4.0 m</output><input id="sparkHeight" type="range" min="1" max="10" value="4" step=".5"></label><button class="effect-btn" id="sparkPreview">✦ PREVIEW EFFECT</button></div>
           <button class="delete-btn" id="deleteFixture">⌫ XÓA THIẾT BỊ</button>
         </div>
       </section>
@@ -97,7 +97,7 @@
   <section class="timeline-panel">
     <div class="timeline-head"><div class="timeline-title"><span class="timeline-icon">▤</span><div><b>CUE TIMELINE</b><small>SEQUENCE PLAYBACK · LOCAL SIMULATION</small></div></div><div class="timeline-controls"><button class="mini-btn" id="addCue">＋ Add Cue</button><button class="mini-btn" id="prevCue">◂</button><button class="mini-btn" id="nextCue">▸</button><span class="timecode" id="timecode">00:00.0</span></div></div>
     <div class="timeline-body"><div class="track-labels"><span>MASTER</span><span>LIGHTING</span><span>STAGE FX</span></div><div class="tracks" id="tracks"><div class="time-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span></div><div class="track"><div class="cue-block master-cue">START</div></div><div class="track"><div class="cue-block light-cue">LOOK 01</div><div class="cue-block light-cue second">LOOK 02</div></div><div class="track"><div class="cue-block fx-cue">FX TEST</div></div><div class="playhead" id="playhead"></div></div></div>
-    <div class="timeline-foot"><span>● SIMULATION ONLY</span><span>Timeline demo — chưa lưu show file</span><span id="cueStatus">CUE 01 / 03</span></div>
+    <div class="timeline-foot"><span>● SIMULATION ONLY</span><span>Timeline demo — cue chưa lưu trạng thái đèn</span><span id="cueStatus">CUE 01 / 03</span></div>
   </section>
   <div class="toast" id="toast"></div>
 </body>

@@ -15,7 +15,7 @@ The page loads Three.js from a CDN for the 3D viewport. An internet connection i
 - Built-in demo library: Moving Head, LED Wash, LED Bar, Sparkular, Haze, Truss and LED Wall.
 - Inspector controls for position, rotation, color, intensity and visual Sparkular particle settings.
 - Demo cue timeline and local simulation playback.
-- No DMX output and no real-device control.
+- Receive-only Art-Net input; no DMX output and no real-device control.
 
 ## Controls
 
@@ -28,6 +28,22 @@ The page loads Three.js from a CDN for the 3D viewport. An internet connection i
 ## Save / Load
 
 **Lưu show** downloads `spark-show.json` (fixtures, positions, rotation, settings, cues). **Mở show** loads it back and replaces the current stage.
+
+## Art-Net input (receive only)
+
+The GitHub Pages site cannot receive Art-Net. Run it locally (needs Node.js):
+
+```
+cd spark-sim
+npm install
+npm start
+```
+
+Open http://127.0.0.1:8080, select a fixture and set **Universe** (Art-Net numbering starts at 0) and **Address** (0 = not patched).
+
+- Sparkular (2CH-N): CH1 = height level, CH2 240-255 = pre-heat on. No spray without it.
+- Lights: one dimmer channel.
+- The app never sends Art-Net or DMX.
 
 ## Scope and limitations
 

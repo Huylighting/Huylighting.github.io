@@ -11,7 +11,7 @@
   const toast=(message)=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),1900);};
   function makeObject(type,x,z){
     const id=state.nextId++, count=state.objects.filter(o=>o.type===type).length+1;
-    const obj={id,type,name:labels[type]+" "+String(count).padStart(2,"0"),x:x??((count%4-1.5)*2.3),y:type==="moving"?3.4:type==="spark"?0.08:1,z:z??(type==="spark"?2.5:-1.8),rx:0,ry:0,rz:0,color:colors[type]||0x55c7e9,intensity:80,density:65,height:4,active:false};
+    const obj={id,type,name:labels[type]+" "+String(count).padStart(2,"0"),x:x??((count%4-1.5)*2.3),y:type==="moving"?3.4:type==="spark"?0.08:1,z:z??(type==="spark"?2.5:-1.8),rx:0,ry:0,rz:0,color:colors[type]||0x55c7e9,intensity:80,density:65,height:4,universe:0,address:0,active:false};
     state.objects.push(obj);createMesh(obj);selectObject(id);renderLists();drawTop();$("objectCount").textContent="OBJECTS: "+state.objects.length;toast(obj.name+" đã được thêm");return obj;
   }
   function init3D(){
@@ -65,10 +65,10 @@
   function onSceneDown(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(fixtureGroup.children,true);if(hits.length){let g=hits[0].object;while(g.parent&&g.userData.fixtureId===undefined)g=g.parent;if(g.userData.fixtureId!==undefined)selectObject(g.userData.fixtureId);}}
   function onSceneMove(){}
   function updateCamera(){if(!camera)return;const cp=Math.cos(orbit.pitch);camera.position.set(orbit.targetY+orbit.distance*Math.sin(orbit.yaw)*cp,orbit.targetY+orbit.distance*Math.sin(orbit.pitch),orbit.distance*Math.cos(orbit.yaw)*cp);camera.lookAt(0,1.1,0);}
-  function animate3D(){animationFrame=requestAnimationFrame(animate3D);if(!renderer)return;updateCamera();const t=performance.now()*.001;state.objects.forEach(o=>{if(o.mesh){const beam=o.mesh.getObjectByName("beam");if(beam){beam.material.opacity=o.active?.13:.045;beam.rotation.z=Math.sin(t*.7+o.id)*.08;}const head=o.mesh.getObjectByName("head");if(head)head.rotation.y=Math.sin(t*.8+o.id)*.22;}});updateSparks3D();renderer.render(scene,camera);}
+  function animate3D(){animationFrame=requestAnimationFrame(animate3D);if(!renderer)return;updateCamera();const t=performance.now()*.001;state.objects.forEach(o=>{if(o.mesh){const beam=o.mesh.getObjectByName("beam");if(beam){beam.material.opacity=o.live!==undefined?.2*o.live:o.active?.13:.045;beam.rotation.z=Math.sin(t*.7+o.id)*.08;}const head=o.mesh.getObjectByName("head");if(head)head.rotation.y=Math.sin(t*.8+o.id)*.22;}});updateSparks3D();renderer.render(scene,camera);}
   function emitSparks(obj){if(!obj||obj.type!=="spark")return;const n=Math.round(obj.density*.7);for(let i=0;i<n;i++){const angle=(Math.random()-.5)*.72,speed=1.4+Math.random()*2.3;state.sparks.push({x:obj.x+(Math.random()-.5)*.12,y:.55,z:obj.z+(Math.random()-.5)*.12,vx:Math.sin(angle)*speed*.22,vy:speed*(.65+obj.height*.09),vz:Math.cos(angle)*speed*.18,life:1,max:1.2+Math.random()*.8});}}
   function updateSparks3D(){if(!scene)return;const T=THREE,dt=.016;for(let i=state.sparks.length-1;i>=0;i--){const p=state.sparks[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=3.2*dt;p.life-=dt;if(!p.mesh){const m=new T.Mesh(new T.SphereGeometry(.025,5,5),new T.MeshBasicMaterial({color:0xffc36d}));particleGroup.add(m);p.mesh=m;}p.mesh.position.set(p.x,p.y,p.z);p.mesh.material.opacity=Math.max(0,p.life/p.max);p.mesh.material.transparent=true;if(p.life<=0||p.y<.05){particleGroup.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();state.sparks.splice(i,1);}}}
-  function selectObject(id){state.selected=id;const obj=state.objects.find(o=>o.id===id);$("emptySelection").hidden=!!obj;$("propertyEditor").hidden=!obj;$("selectedType").textContent=obj?obj.type.toUpperCase():"NO SELECTION";$("selectionHint").textContent=obj?obj.name+" · ID "+String(obj.id).padStart(3,"0"):"Chọn thiết bị trong sân khấu hoặc Fixture List";if(obj){$("selectedName").textContent=obj.name;$("selectedId").textContent="Fixture ID · "+String(obj.id).padStart(3,"0");$("selectedSymbol").textContent=symbols[obj.type];["posX","posY","posZ"].forEach((id,i)=>$(id).value=[obj.x,obj.y,obj.z][i].toFixed(1));["rotX","rotY","rotZ"].forEach((id,i)=>$(id).value=[obj.rx,obj.ry,obj.rz][i]);$("fixtureColor").value="#"+obj.color.toString(16).padStart(6,"0");$("intensity").value=obj.intensity;$("intensityOut").textContent=obj.intensity+"%";$("density").value=obj.density;$("densityOut").textContent=obj.density+"%";$("sparkHeight").value=obj.height;$("heightOut").textContent=obj.height.toFixed(1)+" m";$("sparkProperties").hidden=obj.type!=="spark";}renderLists();drawTop();}
+  function selectObject(id){state.selected=id;const obj=state.objects.find(o=>o.id===id);$("emptySelection").hidden=!!obj;$("propertyEditor").hidden=!obj;$("selectedType").textContent=obj?obj.type.toUpperCase():"NO SELECTION";$("selectionHint").textContent=obj?obj.name+" · ID "+String(obj.id).padStart(3,"0"):"Chọn thiết bị trong sân khấu hoặc Fixture List";if(obj){$("selectedName").textContent=obj.name;$("selectedId").textContent="Fixture ID · "+String(obj.id).padStart(3,"0");$("selectedSymbol").textContent=symbols[obj.type];["posX","posY","posZ"].forEach((id,i)=>$(id).value=[obj.x,obj.y,obj.z][i].toFixed(1));["rotX","rotY","rotZ"].forEach((id,i)=>$(id).value=[obj.rx,obj.ry,obj.rz][i]);$("fixtureColor").value="#"+obj.color.toString(16).padStart(6,"0");$("intensity").value=obj.intensity;$("intensityOut").textContent=obj.intensity+"%";$("density").value=obj.density;$("densityOut").textContent=obj.density+"%";$("sparkHeight").value=obj.height;$("heightOut").textContent=obj.height.toFixed(1)+" m";$("sparkProperties").hidden=obj.type!=="spark";$("universe").value=obj.universe;$("address").value=obj.address;}renderLists();drawTop();}
   function renderLists(){const list=$("fixtureList");list.innerHTML="";state.objects.forEach(o=>{const row=document.createElement("div");row.className="fixture-row"+(o.id===state.selected?" selected":"");row.innerHTML='<span class="fixture-mini">'+symbols[o.type]+'</span><span><b>'+o.name+'</b><small>'+o.type.toUpperCase()+' · '+o.x.toFixed(1)+', '+o.z.toFixed(1)+'</small></span><span class="row-id">'+String(o.id).padStart(3,"0")+'</span>';row.addEventListener("click",()=>selectObject(o.id));list.appendChild(row);});if(!state.objects.length)list.innerHTML='<div class="empty-list">Chưa có thiết bị. Thêm từ Library.</div>';$("fixtureCount").textContent=state.objects.length;}
   function drawTop(){const r=topCanvas.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(devicePixelRatio||1,2);topCanvas.width=Math.round(r.width*d);topCanvas.height=Math.round(r.height*d);topCtx.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height,c=topCtx;c.clearRect(0,0,w,h);if(state.grid){c.strokeStyle="#2a3b4a55";c.lineWidth=1;for(let x=0;x<w;x+=25){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}for(let y=0;y<h;y+=25){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}}
     const scale=Math.min((w-55)/18,(h-50)/14),cx=w/2,cy=h/2;const px=(x)=>cx+x*scale,pz=(z)=>cy+z*scale;
@@ -102,11 +102,40 @@
   $("resetView").addEventListener("click",()=>{orbit={yaw:.68,pitch:.95,distance:15,targetY:1.1};toast("Đã reset góc nhìn");});
   $("fullscreenBtn").addEventListener("click",()=>{const el=document.querySelector(".center-area");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.();});
   function tick(now){const dt=Math.min(.05,(now-state.lastFrame)/1000||0);state.lastFrame=now;if(state.running){state.elapsed+=dt;const seconds=state.elapsed;$("timecode").textContent="00:"+String(Math.floor(seconds)).padStart(2,"0")+"."+Math.floor((seconds%1)*10);$("playhead").style.left=(1+(seconds%26)/26*96)+"%";if(Math.floor(now/450)%2===0)state.objects.filter(o=>o.type==="spark").forEach(o=>{if(Math.random()<.22)emitSparks(o);});}requestAnimationFrame(tick);}
+  // Patch + receive-only Art-Net input (through server.js on this computer)
+  [["universe",32767],["address",512]].forEach(([key,max])=>$(key).addEventListener("change",()=>{const o=state.objects.find(v=>v.id===state.selected);if(!o)return;o[key]=clamp(Math.round(Number($(key).value))||0,0,max);$(key).value=o[key];if(o.live!==undefined){delete o.live;o.active=false;syncMesh(o);}}));
+  const frames=new Map();
+  function applyDmx(universe,data){
+    state.objects.forEach(o=>{
+      if(o.universe!==universe||!o.address)return;
+      const ch1=data[o.address-1];if(ch1===undefined)return;
+      if(o.type==="spark"){
+        // SPARKULAR II 2CH-N: CH1 height 1-10, CH2 240-255 pre-heat on (anything else: no spray)
+        const ch2=data[o.address]??0;
+        o.live=ch1>=16&&ch2>=240?Math.min(10,Math.floor((ch1-16)/24)+1):0;
+        o.active=o.live>0;
+      }else{o.live=ch1/255;o.active=ch1>0;}
+      syncMesh(o);
+    });
+  }
+  function clearLive(){state.objects.forEach(o=>{if(o.live!==undefined){delete o.live;o.active=false;syncMesh(o);}});}
+  function setLink(text){$("linkStatus").textContent=text;}
+  function connectInput(){
+    if(!["localhost","127.0.0.1"].includes(location.hostname)){setLink("SIMULATION MODE");return;}
+    const ws=new WebSocket("ws://"+location.host+"/ws");
+    ws.onopen=()=>setLink("CHỜ ART-NET");
+    ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type!=="dmx")return;frames.set(m.universe,performance.now());setLink("ART-NET U"+m.universe);applyDmx(m.universe,m.data);};
+    ws.onclose=()=>{clearLive();setLink("MẤT KẾT NỐI");setTimeout(connectInput,2000);};
+  }
+  // signal lost for 3 s: switch that universe's effects off
+  setInterval(()=>{frames.forEach((t,u)=>{if(performance.now()-t>3000){frames.delete(u);applyDmx(u,new Array(512).fill(0));setLink("CHỜ ART-NET");}});},500);
+  setInterval(()=>{state.objects.forEach(o=>{if(o.type==="spark"&&o.live>0)emitSparks({...o,height:o.live*.8,density:o.density*.35});});},100);
+  connectInput();
   // Save / Load show (JSON)
   const SHOW_VERSION=1, NUM_KEYS=["x","y","z","rx","ry","rz","color","intensity","density","height"];
   function showData(){return {app:"spark-sim",version:SHOW_VERSION,cue:state.cue,
     cues:[...document.querySelectorAll(".cue-block[data-user]")].map(b=>({label:b.textContent,left:b.style.left})),
-    objects:state.objects.map(o=>Object.fromEntries(["id","type","name",...NUM_KEYS].map(k=>[k,o[k]])))};}
+    objects:state.objects.map(o=>Object.fromEntries(["id","type","name","universe","address",...NUM_KEYS].map(k=>[k,o[k]])))};}
   function saveShow(){const url=URL.createObjectURL(new Blob([JSON.stringify(showData(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="spark-show.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Đã lưu show");}
   function checkShow(d){
     if(!d||d.app!=="spark-sim"||d.version!==SHOW_VERSION||!Array.isArray(d.objects)||!Array.isArray(d.cues))throw new Error("Không đúng định dạng show");
@@ -119,7 +148,7 @@
   function loadShow(d){
     setRun(false);
     state.objects.forEach(o=>{if(o.mesh)fixtureGroup.remove(o.mesh);});
-    state.objects=d.objects.map(o=>({...Object.fromEntries(NUM_KEYS.map(k=>[k,o[k]])),id:o.id,type:o.type,name:o.name.replace(/[<>&"']/g,"").slice(0,60),active:false}));
+    state.objects=d.objects.map(o=>({...Object.fromEntries(NUM_KEYS.map(k=>[k,o[k]])),id:o.id,type:o.type,name:o.name.replace(/[<>&"']/g,"").slice(0,60),universe:Number.isInteger(o.universe)&&o.universe>=0&&o.universe<=32767?o.universe:0,address:Number.isInteger(o.address)&&o.address>=0&&o.address<=512?o.address:0,active:false}));
     state.objects.forEach(createMesh);
     state.nextId=state.objects.reduce((m,o)=>Math.max(m,o.id),0)+1;
     document.querySelectorAll(".cue-block[data-user]").forEach(b=>b.remove());
