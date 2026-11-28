@@ -6,6 +6,7 @@
   const symbols = { moving:"✳", wash:"◉", bar:"▥", spark:"✦", haze:"≋", truss:"▤", ledwall:"▰" };
   const sceneHost = $("sceneHost"), topCanvas = $("topCanvas"), topCtx = topCanvas.getContext("2d");
   let scene, camera, renderer, raycaster, pointer, floor, stageGroup, fixtureGroup, particleGroup, animationFrame = 0;
+  let importedStage = null;
   let orbit = { yaw: .68, pitch: .95, distance: 15, targetY: 1.1 }, draggingOrbit = null;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const toast=(message)=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),1900);};
@@ -104,7 +105,7 @@
   function tick(now){const dt=Math.min(.05,(now-state.lastFrame)/1000||0);state.lastFrame=now;if(state.running){state.elapsed+=dt;const seconds=state.elapsed;$("timecode").textContent="00:"+String(Math.floor(seconds)).padStart(2,"0")+"."+Math.floor((seconds%1)*10);$("playhead").style.left=(1+(seconds%26)/26*96)+"%";if(Math.floor(now/450)%2===0)state.objects.filter(o=>o.type==="spark").forEach(o=>{if(Math.random()<.22)emitSparks(o);});}requestAnimationFrame(tick);}
   // Save / Load show (JSON)
   const SHOW_VERSION=1, NUM_KEYS=["x","y","z","rx","ry","rz","color","intensity","density","height"];
-  function showData(){return {app:"spark-sim",version:SHOW_VERSION,cue:state.cue,
+  function showData(){return {app:"spark-sim",version:SHOW_VERSION,cue:state.cue,stageModel:importedStage?importedStage.toJSON():null,
     cues:[...document.querySelectorAll(".cue-block[data-user]")].map(b=>({label:b.textContent,left:b.style.left})),
     objects:state.objects.map(o=>Object.fromEntries(["id","type","name",...NUM_KEYS].map(k=>[k,o[k]])))};}
   function saveShow(){const url=URL.createObjectURL(new Blob([JSON.stringify(showData(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="spark-show.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Đã lưu show");}
@@ -118,6 +119,8 @@
   }
   function loadShow(d){
     setRun(false);
+    if(importedStage&&scene){scene.remove(importedStage);importedStage=null;}
+    if(d.stageModel&&scene){try{importedStage=new THREE.ObjectLoader().parse(d.stageModel);scene.add(importedStage);}catch(err){throw new Error("Mô hình 3D trong show không đọc được: "+err.message);}}
     state.objects.forEach(o=>{if(o.mesh)fixtureGroup.remove(o.mesh);});
     state.objects=d.objects.map(o=>({...Object.fromEntries(NUM_KEYS.map(k=>[k,o[k]])),id:o.id,type:o.type,name:o.name.replace(/[<>&"']/g,"").slice(0,60),active:false}));
     state.objects.forEach(createMesh);
@@ -127,6 +130,49 @@
     state.cue=d.cue;$("cueStatus").textContent="CUE "+String(state.cue).padStart(2,"0");
     selectObject(null);$("objectCount").textContent="OBJECTS: "+state.objects.length;
   }
+  function fitImportedModel(root){
+    const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+    if(!Number.isFinite(size.x+size.y+size.z)||Math.max(size.x,size.y,size.z)===0)throw new Error("Mô hình không có hình học 3D");
+    root.position.sub(center);
+    const maxDim=Math.max(size.x,size.y,size.z);
+    if(maxDim>1000||maxDim<.001)throw new Error("Kích thước mô hình bất thường; hãy đổi đơn vị hoặc xuất lại mô hình");
+    const fitScale=12/maxDim;root.scale.setScalar(fitScale);
+    root.position.y+=1.5;
+    root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&"side" in m)m.side=THREE.DoubleSide;});}}});
+  }
+  async function importStageModel(file){
+    const ext=file.name.split(".").pop().toLowerCase(),url=URL.createObjectURL(file);
+    try{
+      let root;
+      if(ext==="glb"||ext==="gltf"){
+        if(!THREE.GLTFLoader)throw new Error("GLTFLoader chưa tải");
+        const data=await new Promise((resolve,reject)=>new THREE.GLTFLoader().parse(ext==="glb"?awaitFileBuffer(file):awaitFileText(file), "",g=>resolve(g.scene),reject));
+        root=data;
+      }else if(ext==="obj"){
+        if(!THREE.OBJLoader)throw new Error("OBJLoader chưa tải");
+        root=new THREE.OBJLoader().parse(await file.text());
+      }else if(ext==="stl"){
+        if(!THREE.STLLoader)throw new Error("STLLoader chưa tải");
+        const geometry=new THREE.STLLoader().parse(await file.arrayBuffer());
+        root=new THREE.Group();root.add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x91a9b8,metalness:.25,roughness:.7})));
+      }else if(ext==="fbx"){
+        if(!THREE.FBXLoader)throw new Error("FBXLoader chưa tải");
+        root=new THREE.FBXLoader().parse(await file.arrayBuffer(), "");
+      }else if(ext==="dae"){
+        if(!THREE.ColladaLoader)throw new Error("ColladaLoader chưa tải");
+        root=new THREE.ColladaLoader().parse(await file.text(),"").scene;
+      }else throw new Error("Định dạng chưa hỗ trợ");
+      fitImportedModel(root);
+      if(importedStage)scene.remove(importedStage);
+      importedStage=root;scene.add(importedStage);
+      toast("Đã nhập mô hình 3D: "+file.name);
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function awaitFileBuffer(file){return file.arrayBuffer();}
+  async function awaitFileText(file){return file.text();}
+  $("import3D").addEventListener("click",()=>$("import3DFile").click());
+  $("import3DFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{await importStageModel(file);}catch(err){toast("Import 3D lỗi: "+err.message);}});
+
   $("saveShow").addEventListener("click",saveShow);
   $("loadShow").addEventListener("click",()=>$("showFile").click());
   $("showFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{loadShow(checkShow(JSON.parse(await file.text())));toast("Đã mở show");}catch(err){toast("Không mở được file: "+(err instanceof SyntaxError?"JSON bị lỗi":err.message));}});
