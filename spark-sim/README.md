@@ -37,3 +37,9 @@ All controls operate on local visual demo data only. This app does not transmit 
 ## Visualizer Input (Demo)
 
 Open **Visualizer Input** in the toolbar and press **Connect Demo Input**. Adjust intensity, pan, tilt and color to apply a demo frame to virtual Moving Head/Wash fixtures. This is an in-browser demonstration only: it does not create a network listener, receive MA2 data, send Art-Net/DMX, or control real equipment.
+
+## Import external 3D stage models
+
+Use **Import 3D** to add a stage/model file to the current 3D scene. Supported interchange formats: **GLB, glTF, OBJ, STL, FBX and DAE (Collada)**. The importer centers the model and scales its largest dimension to approximately 12 scene units; check the result and re-export with suitable units if the scale is not right.
+
+**Important compatibility limits:** this does not open native Depence² show/project files or native grandMA3D show files. Export the stage geometry from the source application to one of the supported interchange formats first. For glTF, prefer a self-contained GLB; OBJ/FBX/DAE files that rely on separate texture or material files may not carry those assets when only the model file is selected. Imported geometry is included when saving a Spark Sim JSON show.
