@@ -18,3 +18,23 @@ if (toggle && nav) {
     });
   });
 }
+
+
+// Copy Minecraft server address
+ document.querySelectorAll(".copy-button[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const value = button.dataset.copy;
+    const originalText = button.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      button.textContent = "Đã copy!";
+      button.setAttribute("aria-label", "Đã sao chép địa chỉ máy chủ");
+    } catch (error) {
+      button.textContent = "Không copy được";
+    }
+    window.setTimeout(() => {
+      button.textContent = originalText;
+      button.setAttribute("aria-label", "Sao chép địa chỉ máy chủ");
+    }, 1800);
+  });
+});
